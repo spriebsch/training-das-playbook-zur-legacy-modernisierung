@@ -1,0 +1,13 @@
+
+
+# Lokale IDE-, Agent- und Cache-Verzeichnisse nicht veröffentlichen.
+.idea/
+.vscode/
+.fleet/
+.junie/
+.codex/
+.claude/
+.agents/
+.cursor/
+.windsurf/
+.phpunit.cache/
