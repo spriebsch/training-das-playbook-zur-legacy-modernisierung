@@ -4,9 +4,15 @@ final class Request
 {
     private string $path;
     private string $method;
+    /** @var array<array-key, mixed> */
     private array $query;
+    /** @var array<array-key, mixed> */
     private array $form;
 
+    /**
+     * @param array<array-key, mixed> $query
+     * @param array<array-key, mixed> $form
+     */
     public function __construct(string $uri, string $method, array $query, array $form)
     {
         $this->path = parse_url($uri, PHP_URL_PATH) ?: '/';
@@ -17,7 +23,9 @@ final class Request
 
     public function path(): string { return $this->path; }
     public function method(): string { return $this->method; }
+    /** @return array<array-key, mixed> */
     public function query(): array { return $this->query; }
+    /** @return array<array-key, mixed> */
     public function form(): array { return $this->form; }
 }
 
@@ -25,8 +33,10 @@ final class Response
 {
     private int $status;
     private string $body;
+    /** @var array<string, string> */
     private array $headers;
 
+    /** @param array<string, string> $headers */
     public function __construct(string $body, int $status = 200, array $headers = [])
     {
         $this->body = $body;

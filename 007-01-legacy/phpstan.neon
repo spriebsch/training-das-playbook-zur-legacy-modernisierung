@@ -1,0 +1,14 @@
+parameters:
+    level: 10
+    paths:
+        - src
+        - tests
+    bootstrapFiles:
+        - bin/phpstan-bootstrap.php
+    typeAliases:
+        Zeitfenster: 'array{day: string, start: string, end: string, ...}'
+        Termin: 'array{id: int, title: string, production: int, day: string, start: string, end: string, room: int, status: string, kind: string, setup: string, fog: int, language: string, order_fixed: int, cues: int, insp: int|null, barefoot: int, stunt: int, full_run: int, stunt_coord: int|null, photo_original: int|null, approved: int, previous_status: string|null, ...}'
+        TerminMitRaum: 'Termin&array{building: int, public_passage: int, studio: int, ...}'
+        Raum: 'array{id: int, name: string, building: int, public_passage: int, floor_ok: int, studio: int, ...}'
+        Einsatz: 'array{int, int, int, int, int|null, string, "R"|"M"}'
+        Bestellung: 'array{id: int, rehearsal: int, scene: string, role: int|null, person: int|null, troupe: int|null, a: int|null, b: int|null, costume: int, recorded: int, ...}'

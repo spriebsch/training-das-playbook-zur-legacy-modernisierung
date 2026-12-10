@@ -9,15 +9,18 @@ final class RaumplanService
         $this->db = $db;
     }
 
+    /** @return list<array{room: string, title: string, day: string, start: string, end: string, kind: string}> */
     public function belegungAm(string $day): array
     {
-        $roomPlan = $this->db->prepare(
+        /** @var list<array{room: string, title: string, day: string, start: string, end: string, kind: string}> $roomPlan */
+        $roomPlan = zeilen(q(
+            $this->db,
             "SELECT x.name AS room,r.title,r.day,r.start,r.end,r.kind FROM rehearsal r JOIN room x ON r.room=x.id
             WHERE r.status='B' AND (r.day=? OR (r.day=date(?,'-1 day') AND r.end<r.start AND r.end<>'00:00'))
-            ORDER BY x.name,r.day,r.start"
-        );
-        $roomPlan->execute([$day, $day]);
-        return $roomPlan->fetchAll();
+            ORDER BY x.name,r.day,r.start",
+            [$day, $day]
+        ));
+        return $roomPlan;
     }
 }
 
@@ -30,11 +33,15 @@ final class AenderungsService
         $this->db = $db;
     }
 
+    /** @return list<array{stamp: string, title: string, note: string}> */
     public function letzteAenderungen(): array
     {
-        return $this->db->query(
+        /** @var list<array{stamp: string, title: string, note: string}> $aenderungen */
+        $aenderungen = zeilen(q(
+            $this->db,
             'SELECT j.stamp,r.title,j.note FROM journal j JOIN rehearsal r ON r.id=j.rehearsal ORDER BY j.id DESC'
-        )->fetchAll();
+        ));
+        return $aenderungen;
     }
 }
 

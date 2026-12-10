@@ -1,32 +1,37 @@
 <?php
 
-function z($t, $u = '00:00')
+function z(string $t, string $u = '00:00'): int
 {
     return (int) (strtotime($t . ' ' . $u . ' UTC') / 60);
 }
 
-function datum($t)
+/** @param mixed $t */
+function datum($t): bool
 {
     return is_string($t) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $t)
         && gmdate('Y-m-d', z($t) * 60) === $t;
 }
 
-function kalender($t)
+function kalender(string $t): string
 {
     return datum($t) ? $t : '2026-11-16';
 }
 
-function band($x)
+/**
+ * @param Zeitfenster $x
+ * @return array{int, int}
+ */
+function band(array $x): array
 {
     return array(z($x['day'], $x['start']), z($x['day'], $x['end']) + ($x['end'] < $x['start'] ? 1440 : 0));
 }
 
-function schnitt($a, $b, $c, $d)
+function schnitt(int $a, int $b, int $c, int $d): bool
 {
     return $a < $d && $c < $b;
 }
 
-function zeitraum($t, $s, $e)
+function zeitraum(string $t, string $s, string $e): void
 {
     if (!datum($t) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $s)
         || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $e) || $s == $e) {
@@ -34,34 +39,53 @@ function zeitraum($t, $s, $e)
     }
 }
 
-function raum($d, $i)
+/** @return Raum|null */
+function raum(PDO $d, int $i): ?array
 {
-    return one($d, 'SELECT * FROM room WHERE id=?', array($i));
+    /** @var Raum|null $raum */
+    $raum = one($d, 'SELECT * FROM room WHERE id=?', array($i));
+    return $raum;
 }
 
-function termin($d, $i)
+/** @return Termin */
+function termin(PDO $d, int $i): array
 {
+    /** @var Termin|null $x */
     $x = one($d, 'SELECT * FROM rehearsal WHERE id=?', array($i));
     if (!$x) throw new DispoFehler('Probe nicht gefunden.');
     return $x;
 }
 
-function sprache($d, $x)
+/** @param array{language: string, production: int} $x */
+function sprache(PDO $d, array $x): string
 {
     if ($x['language'] != '') return $x['language'];
-    return one($d, 'SELECT language FROM production WHERE id=?', array($x['production']))['language'];
+    $produktion = one($d, 'SELECT language FROM production WHERE id=?', array($x['production']));
+    return (string) ($produktion['language'] ?? '');
 }
 
-function aufruf($d, $s)
+/**
+ * @param Bestellung $s
+ * @return list<int>
+ */
+function aufruf(PDO $d, array $s): array
 {
     if (one($d, 'SELECT 1 FROM frozen WHERE rehearsal=?', array($s['rehearsal']))) {
-        return q($d, 'SELECT person FROM called WHERE slot=?', array($s['id']))->fetchAll(PDO::FETCH_COLUMN);
+        /** @var list<int> $personen */
+        $personen = q($d, 'SELECT person FROM called WHERE slot=?', array($s['id']))->fetchAll(PDO::FETCH_COLUMN);
+        return $personen;
     }
-    return q($d, 'SELECT person FROM member WHERE troupe=? AND person NOT IN (SELECT person FROM exclusion WHERE slot=?)',
+    /** @var list<int> $personen */
+    $personen = q($d, 'SELECT person FROM member WHERE troupe=? AND person NOT IN (SELECT person FROM exclusion WHERE slot=?)',
         array($s['troupe'], $s['id']))->fetchAll(PDO::FETCH_COLUMN);
+    return $personen;
 }
 
-function nummern($d, $r)
+/**
+ * @param Termin $r
+ * @return list<Einsatz>
+ */
+function nummern(PDO $d, array $r): array
 {
     $p = band($r);
     $l = array();
@@ -71,7 +95,9 @@ function nummern($d, $r)
         LEFT JOIN cover c ON c.role=s.role AND c.rehearsal=s.rehearsal WHERE s.rehearsal=? ORDER BY s.id',
         array($r['id']));
     $lng = sprache($d, $r);
-    while ($s = $sx->fetch()) {
+    /** @var list<Bestellung&array{cast: int|null, ...}> $bestellungen */
+    $bestellungen = zeilen($sx);
+    foreach ($bestellungen as $s) {
         if ($s['recorded']) continue;
         $ar = $s['troupe'] ? aufruf($d, $s) : array($s['role'] ? $s['cast'] : $s['person']);
         $a = $p[0];
@@ -91,7 +117,7 @@ function nummern($d, $r)
                 if (!isset($m[$k]) || $a < $m[$k][1]) {
                     $v = one($d, 'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
                         array($s['role'],$n,$lng));
-                    $m[$k] = array($n, $a, $v ? $v['mask'] : 0);
+                    $m[$k] = array($n, $a, (int) ($v['mask'] ?? 0));
                 }
             }
         }
@@ -105,17 +131,20 @@ function nummern($d, $r)
     return $l;
 }
 
-function freigabe($d, $r, $note)
+/** @param array{id: int} $r */
+function freigabe(PDO $d, array $r, string $note): void
 {
     q($d, 'INSERT INTO journal(rehearsal,note) VALUES (?,?)', array($r['id'], $note));
 }
 
-function personName($d, $i)
+function personName(PDO $d, int $i): string
 {
-    return one($d, 'SELECT name FROM person WHERE id=?', array($i))['name'];
+    $person = one($d, 'SELECT name FROM person WHERE id=?', array($i));
+    return (string) ($person['name'] ?? '');
 }
 
-function raus($d, $r, $grund)
+/** @param Termin $r */
+function raus(PDO $d, array $r, string $grund): void
 {
     q($d, "UPDATE rehearsal SET previous_status=status,status='X' WHERE id=?", array($r['id']));
     if ($r['status'] == 'B') {
@@ -135,15 +164,26 @@ function raus($d, $r, $grund)
     freigabe($d, $r, $grund);
 }
 
-function np($r, $s)
+/**
+ * @param Termin $r
+ * @param array{studio: int} $s
+ */
+function np(array $r, array $s): int
 {
     return $r['kind'] == 'T' ? (($r['fog'] && $s['studio']) ? 30 : 15) : 0;
 }
 
-function pruef($d, $r, $ok = 0)
+/**
+ * @param Termin $r
+ * @return list<TerminMitRaum>
+ */
+function pruef(PDO $d, array $r, bool $ok = false): array
 {
     $z = band($r);
     $r0 = raum($d, $r['room']);
+    if ($r0 === null) {
+        throw new LogicException('Der Raum der Probe fehlt.');
+    }
     $xx = nummern($d, $r);
     $w = array();
     $fix = $r['status'] == 'B';
@@ -170,8 +210,10 @@ function pruef($d, $r, $ok = 0)
                 throw new DispoFehler(personName($d, $aa[0]) . ' hat zwei gleichzeitige Einsätze in dieser Probe.');
             }
         }
-        foreach (q($d, 'SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,\'-1 day\') AND date(?,\'+1 day\')',
-            array($aa[0],$r['day'],$r['day'])) as $aw) {
+        /** @var list<Zeitfenster&array{kind: string, ...}> $zusatzbestellungen */
+        $zusatzbestellungen = zeilen(q($d, 'SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,\'-1 day\') AND date(?,\'+1 day\')',
+            array($aa[0],$r['day'],$r['day'])));
+        foreach ($zusatzbestellungen as $aw) {
             $b = band($aw);
             if (schnitt($aa[1],$aa[2],$b[0],$b[1])) throw new DispoFehler(personName($d, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.');
         }
@@ -184,7 +226,9 @@ function pruef($d, $r, $ok = 0)
     $rs = q($d, "SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room
         WHERE t.id<>? AND t.status<>'X' AND t.day BETWEEN date(?,'-2 day') AND date(?,'+2 day')",
         array($r['id'],$r['day'],$r['day']));
-    while ($s = $rs->fetch()) {
+    /** @var list<TerminMitRaum> $andereProben */
+    $andereProben = zeilen($rs);
+    foreach ($andereProben as $s) {
         $p = band($s);
         if ($r['room'] == $s['room']) {
             $h = $r['kind'] == 'T' ? 20 : 0;
@@ -228,8 +272,10 @@ function pruef($d, $r, $ok = 0)
                 } elseif ($r['room'] != $s['room'] && $r0['public_passage'] && $s['public_passage']) {
                     $n = 5;
                     $dt = gmdate('Y-m-d', $a[2] * 60);
-                    foreach (q($d, "SELECT * FROM admission WHERE day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-                        array($dt, $dt)) as $fenster) {
+                    /** @var list<Zeitfenster> $einlasszeiten */
+                    $einlasszeiten = zeilen(q($d, "SELECT * FROM admission WHERE day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
+                        array($dt, $dt)));
+                    foreach ($einlasszeiten as $fenster) {
                         $f = band($fenster);
                         if (schnitt($a[2],$a[2]+5,$f[0],$f[1])) $n = 12;
                     }
@@ -244,10 +290,13 @@ function pruef($d, $r, $ok = 0)
     return $w;
 }
 
-function pausen($d, $day)
+/** @return list<string> */
+function pausen(PDO $d, string $day): array
 {
     $k = array();
-    foreach (q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", array($day,$day)) as $r) {
+    /** @var list<Termin> $proben */
+    $proben = zeilen(q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", array($day,$day)));
+    foreach ($proben as $r) {
         foreach (nummern($d, $r) as $o) {
             if ($o[2] <= z($day) || $o[1] >= z($day) + 1440) continue;
             if ($o[6] == 'R') $k[$o[0]]['r'][$r['id']][] = array($o[1],$o[2]);
@@ -257,8 +306,10 @@ function pausen($d, $day)
     $rtn = array();
     foreach ($k as $i => $ds) {
         $m = $ds['m'] ?? array();
-        foreach (q($d, "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
-            array($i,$day,$day)) as $row) $m[] = band($row);
+        /** @var list<Zeitfenster> $zusatzbestellungen */
+        $zusatzbestellungen = zeilen(q($d, "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
+            array($i,$day,$day)));
+        foreach ($zusatzbestellungen as $row) $m[] = band($row);
         sort($m);
         $p = array();
         foreach ($ds['r'] ?? array() as $bs) {

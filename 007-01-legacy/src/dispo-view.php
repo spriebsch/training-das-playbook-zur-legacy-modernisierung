@@ -1,4 +1,20 @@
-<?php dayPicker('/disposition',$day); ?>
+<?php
+/**
+ * @var PDO $d
+ * @var string $day
+ * @var string $meldung
+ * @var list<string> $warn
+ * @var list<Termin&array{room_name: string, ...}> $rows
+ * @var Termin|null $row
+ * @var list<array{id: int, name: string}> $people
+ * @var list<array{id: int, name: string}> $rooms
+ * @var list<array{id: int, name: string}> $prod
+ * @var list<array{id: int, name: string}> $props
+ * @var list<array{id: int, name: string}> $roles
+ * @var list<Bestellung&array{label: string, ...}> $slots
+ * @var list<array{rehearsal: int, person: int, name: string, title: string}> $holds
+ */
+ dayPicker('/disposition',$day); ?>
 <?php if ($meldung): ?><p class="notice" role="alert"><?= h($meldung) ?></p><?php endif; ?>
 <?php if ($warn): ?>
 <section><h2>Pausenhinweise</h2><ul><?php foreach ($warn as $hinweis): ?><li><?= h($hinweis) ?></li><?php endforeach; ?></ul></section>
@@ -130,7 +146,10 @@
 </div>
 <div class="buttons"><button name="op" value="zusatz">Bestellen</button></div></form>
 <ul>
-<?php foreach (q($d,'SELECT a.*,p.name FROM auxiliary a JOIN person p ON p.id=a.person WHERE a.day=? ORDER BY a.start',array($day)) as $x): ?>
+<?php
+$zusatzbestellungen = zeilen(q($d,'SELECT a.*,p.name FROM auxiliary a JOIN person p ON p.id=a.person WHERE a.day=? ORDER BY a.start',array($day)));
+foreach ($zusatzbestellungen as $x):
+?>
 <li><?= h($x['start'] . '–' . $x['end'] . ' · ' . $x['name'] . ' · ' . $x['kind']) ?></li>
 <?php endforeach; ?>
 </ul>
@@ -141,5 +160,8 @@
 <input type="hidden" name="day" value="<?= h($day) ?>">
 <label>Person <select name="person" required><?php options($people,0,'Auswählen'); ?></select></label>
 <button name="op" value="mitglied">Ins Ensemble aufnehmen</button></form>
-<p><?= h(implode(', ',q($d,'SELECT p.name FROM member m JOIN person p ON p.id=m.person WHERE m.troupe=1 ORDER BY p.name')->fetchAll(PDO::FETCH_COLUMN))) ?></p>
+<?php
+$mitglieder = zeilen(q($d,'SELECT p.name FROM member m JOIN person p ON p.id=m.person WHERE m.troupe=1 ORDER BY p.name'));
+?>
+<p><?= h(implode(', ',array_column($mitglieder, 'name'))) ?></p>
 </section>

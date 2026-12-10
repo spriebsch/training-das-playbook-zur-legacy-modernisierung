@@ -1,30 +1,38 @@
 <?php
 
-function val($data, $k, $default = '')
+/** @param array<array-key, mixed> $data */
+function val(array $data, string $k, string $default = ''): string
 {
     return isset($data[$k]) && is_string($data[$k]) ? $data[$k] : $default;
 }
 
-function h($value)
+/** @param scalar|null $value */
+function h($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function linkTo($path, $day, $id = 0)
+/** @param int|string|null $id */
+function linkTo(string $path, string $day, $id = 0): string
 {
     $q = array('day'=>$day);
     if ($id) $q['id'] = $id;
     return $path . '?' . http_build_query($q);
 }
 
-function postTo($url, $day, $id = 0)
+/** @param int|string|null $id */
+function postTo(string $url, string $day, $id = 0): void
 {
-    echo '<form method="post" action="' . h($url) . '"><input type="hidden" name="token" value="' . h($_SESSION['token']) . '">' .
+    echo '<form method="post" action="' . h($url) . '"><input type="hidden" name="token" value="' . h(val($_SESSION, 'token')) . '">' .
         '<input type="hidden" name="return_day" value="' . h($day) . '">';
     if ($id) echo '<input type="hidden" name="id" value="' . h($id) . '">';
 }
 
-function options($xs, $selected, $empty = null)
+/**
+ * @param iterable<array<string, int|string|null>> $xs
+ * @param int|string|null $selected
+ */
+function options(iterable $xs, $selected, ?string $empty = null): void
 {
     if ($empty !== null) echo '<option value="">' . h($empty) . '</option>';
     foreach ($xs as $x) {
@@ -32,18 +40,19 @@ function options($xs, $selected, $empty = null)
     }
 }
 
-function statusText($status)
+function statusText(string $status): string
 {
     return array('V'=>'Vormerkung','B'=>'Bestätigt','X'=>'Abgesagt')[$status] ?? '';
 }
 
-function dayPicker($path, $day)
+function dayPicker(string $path, string $day): void
 {
     echo '<form class="inline" method="get" action="' . h($path) . '"><label>Datum <input type="date" name="day" value="' .
         h($day) . '" required></label> <button>Anzeigen</button></form>';
 }
 
-function seite($title, $html, $day)
+/** @param string|false $html */
+function seite(string $title, $html, string $day): string
 {
     ob_start();
     ?>
@@ -92,5 +101,5 @@ function seite($title, $html, $day)
 <main><h1><?= h($title) ?></h1><?= $html ?></main>
 </body></html>
     <?php
-    return ob_get_clean();
+    return (string) ob_get_clean();
 }

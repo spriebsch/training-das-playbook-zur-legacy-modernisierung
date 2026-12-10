@@ -2,35 +2,36 @@
 
 class DispositionController
 {
-    var $d;
+    private PDO $d;
 
-    function __construct($d)
+    function __construct(PDO $d)
     {
         $this->d = $d;
     }
 
-    function listeAction($day, $id, $meldung = '')
+    function listeAction(string $day, int $id, string $meldung = ''): string
     {
         $d = $this->d;
-        $rows = q($d, 'SELECT r.*,x.name AS room_name FROM rehearsal r JOIN room x ON x.id=r.room WHERE r.day=? ORDER BY r.start,r.id', array($day))->fetchAll();
+        $rows = zeilen(q($d, 'SELECT r.*,x.name AS room_name FROM rehearsal r JOIN room x ON x.id=r.room WHERE r.day=? ORDER BY r.start,r.id', array($day)));
         $row = $id ? one($d, 'SELECT * FROM rehearsal WHERE id=?', array($id)) : null;
-        $people = q($d, 'SELECT id,name FROM person ORDER BY name')->fetchAll();
-        $rooms = q($d, 'SELECT id,name FROM room ORDER BY id')->fetchAll();
-        $prod = q($d, 'SELECT id,name FROM production ORDER BY id')->fetchAll();
-        $props = q($d, 'SELECT id,name FROM prop ORDER BY id')->fetchAll();
-        $slots = $row ? q($d, "SELECT s.*, coalesce(r.name,p.name,'Ensemble ' || s.troupe) AS label FROM slot s
+        $people = zeilen(q($d, 'SELECT id,name FROM person ORDER BY name'));
+        $rooms = zeilen(q($d, 'SELECT id,name FROM room ORDER BY id'));
+        $prod = zeilen(q($d, 'SELECT id,name FROM production ORDER BY id'));
+        $props = zeilen(q($d, 'SELECT id,name FROM prop ORDER BY id'));
+        $slots = $row ? zeilen(q($d, "SELECT s.*, coalesce(r.name,p.name,'Ensemble ' || s.troupe) AS label FROM slot s
             LEFT JOIN role r ON r.id=s.role LEFT JOIN person p ON p.id=s.person WHERE s.rehearsal=? ORDER BY s.id",
-            array($row['id']))->fetchAll() : array();
-        $roles = $row ? q($d, 'SELECT id,name FROM role WHERE production=?', array($row['production']))->fetchAll() : array();
-        $holds = q($d, 'SELECT DISTINCT g.rehearsal,g.person,p.name,r.title FROM guest_hold g JOIN person p ON p.id=g.person
-            JOIN rehearsal r ON r.id=g.rehearsal WHERE r.day=? AND release IS NULL', array($day))->fetchAll();
+            array($row['id']))) : array();
+        $roles = $row ? zeilen(q($d, 'SELECT id,name FROM role WHERE production=?', array($row['production']))) : array();
+        $holds = zeilen(q($d, 'SELECT DISTINCT g.rehearsal,g.person,p.name,r.title FROM guest_hold g JOIN person p ON p.id=g.person
+            JOIN rehearsal r ON r.id=g.rehearsal WHERE r.day=? AND release IS NULL', array($day)));
         $warn = pausen($d, $day);
         ob_start();
         require __DIR__ . '/dispo-view.php';
         return seite('Disposition', ob_get_clean(), $day);
     }
 
-    function terminAction($a)
+    /** @param array<array-key, mixed> $a */
+    function terminAction(array $a): int
     {
         $d = $this->d;
         $id = (int) val($a, 'id');
@@ -60,7 +61,7 @@ class DispositionController
         }
 
         $s = $op == 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
-        if ($op == 'wieder') $s = $old['previous_status'] ?: 'V';
+        if ($op == 'wieder') $s = ($old['previous_status'] ?? null) ?: 'V';
         $r = array('title'=>$title, 'production'=>$prod,'day'=>$day,'start'=>$start,'end'=>$end,'room'=>$room,'status'=>$s,
             'kind'=>$kind,'setup'=>trim(val($a,'setup')), 'fog'=>(int) isset($a['fog']), 'language'=>$lang,
             'order_fixed'=>(int) isset($a['order_fixed']),'cues'=>(int) isset($a['cues']),
@@ -92,8 +93,8 @@ class DispositionController
             $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
             $neu = $day . ' ' . $start . '–' . $end;
             if ($alt != $neu || $old['room'] != $room) {
-                freigabe($d,$r,'Termin geändert: ' . $alt . ' / ' . raum($d,$old['room'])['name'] .
-                    ' → ' . $neu . ' / ' . raum($d,$room)['name']);
+                freigabe($d,$r,'Termin geändert: ' . $alt . ' / ' . (raum($d,$old['room'])['name'] ?? '') .
+                    ' → ' . $neu . ' / ' . (raum($d,$room)['name'] ?? ''));
             } else {
                 freigabe($d,$r,$old['status'] != $s ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
             }
@@ -105,7 +106,7 @@ class DispositionController
         return $id;
     }
 
-    function wahl($table, $val)
+    function wahl(string $table, string $val): ?int
     {
         if ($val === '') return null;
         $i = (int) $val;
@@ -113,7 +114,8 @@ class DispositionController
         return $i;
     }
 
-    function aufrufAction($a)
+    /** @param array<array-key, mixed> $a */
+    function aufrufAction(array $a): int
     {
         $d = $this->d;
         $r = termin($d,(int) val($a,'id'));
@@ -137,6 +139,7 @@ class DispositionController
                 array($r['id'],trim(val($a,'scene')),$role,$person,$troupe,$x === '' ? null : (int) $x,
                     $y === '' ? null :(int) $y,(int) isset($a['costume']),(int) isset($a['recorded'])));
         } else {
+            /** @var Bestellung|null $s */
             $s = one($d,'SELECT * FROM slot WHERE id=? AND rehearsal=?',array((int) val($a,'slot'),$r['id']));
             if (!$s) throw new DispoFehler('Bestellung nicht gefunden.');
             if ($op == 'aufnahme') {
@@ -164,23 +167,25 @@ class DispositionController
         return $r['id'];
     }
 
-    function gefroren($id)
+    function gefroren(int $id): bool
     {
-        return one($this->d, 'SELECT 1 FROM frozen WHERE rehearsal=?', array($id));
+        return one($this->d, 'SELECT 1 FROM frozen WHERE rehearsal=?', array($id)) !== null;
     }
 
-    function festschreiben($id)
+    function festschreiben(int $id): void
     {
         $d = $this->d;
         if ($this->gefroren($id)) return;
-        $slots = q($d,'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL',array($id))->fetchAll();
+        /** @var list<Bestellung> $slots */
+        $slots = zeilen(q($d,'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL',array($id)));
         foreach ($slots as $s) {
             foreach (aufruf($d,$s) as $p) q($d,'INSERT INTO called VALUES (?,?)',array($s['id'],$p));
         }
         if ($slots) q($d,'INSERT INTO frozen VALUES (?)',array($id));
     }
 
-    function tagAction($a)
+    /** @param array<array-key, mixed> $a */
+    function tagAction(array $a): int
     {
         $d = $this->d;
         $day = kalender(val($a,'day'));
@@ -202,16 +207,20 @@ class DispositionController
                 array($p,$fenster[1],$fenster[0]))) {
                 throw new DispoFehler('Die Absage für diese Person ist noch offen.');
             }
-            foreach (q($d, "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-                array($day,$day)) as $r) {
+            /** @var list<Termin> $proben */
+            $proben = zeilen(q($d, "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
+                array($day,$day)));
+            foreach ($proben as $r) {
                 foreach (nummern($d,$r) as $x) {
                     if ($x[0] == $p && schnitt($x[1],$x[2],$fenster[0],$fenster[1])) {
                         throw new DispoFehler('Zusatzbestellung kollidiert mit „' . $r['title'] . '“.');
                     }
                 }
             }
-            foreach (q($d, "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-                array($p,$day,$day)) as $x) {
+            /** @var list<Zeitfenster> $zusatzbestellungen */
+            $zusatzbestellungen = zeilen(q($d, "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
+                array($p,$day,$day)));
+            foreach ($zusatzbestellungen as $x) {
                 $b = band($x);
                 if (schnitt($b[0],$b[1],$fenster[0],$fenster[1])) throw new DispoFehler('Es gibt bereits eine Zusatzbestellung.');
             }
@@ -220,8 +229,10 @@ class DispositionController
             $p = $this->wahl('person',val($a,'person'));
             if (!$p) throw new DispoFehler('Eine Person für das Ensemble wählen.');
             q($d, 'INSERT OR IGNORE INTO member VALUES (1,?)', array($p));
-            foreach (q($d, "SELECT DISTINCT r.* FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
-                WHERE s.troupe=1 AND r.status<>'X' AND NOT EXISTS (SELECT 1 FROM frozen f WHERE f.rehearsal=r.id)") as $r) {
+            /** @var list<Termin> $proben */
+            $proben = zeilen(q($d, "SELECT DISTINCT r.* FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
+                WHERE s.troupe=1 AND r.status<>'X' AND NOT EXISTS (SELECT 1 FROM frozen f WHERE f.rehearsal=r.id)"));
+            foreach ($proben as $r) {
                 pruef($d,$r);
             }
         } else {
@@ -229,7 +240,9 @@ class DispositionController
                 throw new DispoFehler('Für diesen Tag hängt bereits ein Plan aus.');
             }
             q($d,'INSERT INTO publication VALUES (?)',array($day));
-            foreach (q($d,"SELECT * FROM rehearsal WHERE day=? AND status='B'",array($day)) as $r) {
+            /** @var list<Termin> $proben */
+            $proben = zeilen(q($d,"SELECT * FROM rehearsal WHERE day=? AND status='B'",array($day)));
+            foreach ($proben as $r) {
                 q($d,'INSERT INTO published VALUES (?,?,?,?,?,?)',array($day,$r['id'],$r['start'],$r['end'],$r['room'],$r['status']));
                 $this->festschreiben($r['id']);
                 freigabe($d,$r,'Im Tagesplan veröffentlicht');

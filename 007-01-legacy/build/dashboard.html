@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for /home/spriebsch/Dokumente/training/training-das-playbook-zur-legacy-modernisierung/007-01-legacy/src</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="_css/bootstrap.min.css?v=12.5.1" rel="stylesheet" type="text/css">
+  <link href="_css/billboard.min.css?v=12.5.1" rel="stylesheet" type="text/css">
+  <link href="_css/style.css?v=12.5.1" rel="stylesheet" type="text/css">
+  <link href="_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="index.html">/home/spriebsch/Dokumente/training/training-das-playbook-zur-legacy-modernisierung/007-01-legacy/src</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classesCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="modern.php.html#3">RaumplanService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="modern.php.html#41">RaumplanController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#3">DispositionController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="casting.php.html#16">MiniOrm</a></td><td class="text-right">14%</td></tr>
+       <tr><td><a href="casting.php.html#40">BesetzungController</a></td><td class="text-right">35%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+         <th class="text-right">Complexity</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="mvc.php.html#3">DispositionController</a></td><td class="text-right">0.0%</td><td class="text-right">91</td><td class="text-right">8372</td></tr>
+       <tr><td><a href="casting.php.html#40">BesetzungController</a></td><td class="text-right">35.4%</td><td class="text-right">16</td><td class="text-right">84</td></tr>
+       <tr><td><a href="casting.php.html#16">MiniOrm</a></td><td class="text-right">14.3%</td><td class="text-right">5</td><td class="text-right">20</td></tr>
+       <tr><td><a href="modern.php.html#41">RaumplanController</a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2 style="margin-top: 3rem;">Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodsCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="casting.php.html#25"><abbr title="MiniOrm::rolle">rolle</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="casting.php.html#34"><abbr title="MiniOrm::save">save</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="casting.php.html#78"><abbr title="BesetzungController::wechselAction">wechselAction</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="modern.php.html#7"><abbr title="RaumplanService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="modern.php.html#12"><abbr title="RaumplanService::belegungAm">belegungAm</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="modern.php.html#45"><abbr title="RaumplanController::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="modern.php.html#50"><abbr title="RaumplanController::__invoke">__invoke</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#7"><abbr title="DispositionController::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#12"><abbr title="DispositionController::listeAction">listeAction</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#33"><abbr title="DispositionController::terminAction">terminAction</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#108"><abbr title="DispositionController::wahl">wahl</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#116"><abbr title="DispositionController::aufrufAction">aufrufAction</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#167"><abbr title="DispositionController::gefroren">gefroren</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#172"><abbr title="DispositionController::festschreiben">festschreiben</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="mvc.php.html#183"><abbr title="DispositionController::tagAction">tagAction</abbr></a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+         <th class="text-right">Complexity</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="mvc.php.html#33"><abbr title="DispositionController::terminAction">terminAction</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">33</td><td class="text-right">1122</td></tr>
+       <tr><td><a href="mvc.php.html#116"><abbr title="DispositionController::aufrufAction">aufrufAction</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">26</td><td class="text-right">702</td></tr>
+       <tr><td><a href="mvc.php.html#183"><abbr title="DispositionController::tagAction">tagAction</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">18</td><td class="text-right">342</td></tr>
+       <tr><td><a href="casting.php.html#78"><abbr title="BesetzungController::wechselAction">wechselAction</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">10</td><td class="text-right">110</td></tr>
+       <tr><td><a href="mvc.php.html#172"><abbr title="DispositionController::festschreiben">festschreiben</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">5</td><td class="text-right">30</td></tr>
+       <tr><td><a href="mvc.php.html#12"><abbr title="DispositionController::listeAction">listeAction</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+       <tr><td><a href="casting.php.html#25"><abbr title="MiniOrm::rolle">rolle</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="modern.php.html#50"><abbr title="RaumplanController::__invoke">__invoke</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="mvc.php.html#108"><abbr title="DispositionController::wahl">wahl</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 12.5.1</a> using <a href="https://www.php.net/" target="_top">PHP 8.5.4</a> and <a href="https://phpunit.de/">PHPUnit 12.5.4</a> at Thu Dec 10 15:19:38 UTC 2026.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="_js/billboard.pkgd.min.js?v=12.5.1" type="text/javascript"></script>
+  <script type="application/json" id="complexity_class">[[0,2,"modern.php.html#3","RaumplanService","6"],[0,4,"modern.php.html#41","RaumplanController","20"],[0,91,"mvc.php.html#3","DispositionController","8372"],[14.285714285714285,5,"casting.php.html#16","MiniOrm","20.74"],[35.41666666666667,16,"casting.php.html#40","BesetzungController","84.96"],[100,0,"casting.php.html#6","Rolle","0"],[100,0,"db.php.html#32","DispoFehler","0"],[100,13,"einzelabdeckung-legacy.php.html#10","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher","13"],[100,4,"einzelabdeckung.php.html#9","Theater\\Besetzung\\EinzelabdeckungFestlegen","4"],[100,4,"einzelabdeckung.php.html#38","Theater\\Besetzung\\ProbeZurEinzelabdeckung","4"],[100,0,"einzelabdeckung.php.html#67","Theater\\Besetzung\\EinzelabdeckungAbgelehnt","0"],[100,13,"einzelabdeckung.php.html#94","Theater\\Besetzung\\EinzelabdeckungHandler","13"],[100,6,"http.php.html#3","Request","6"],[100,4,"http.php.html#24","Response","4"],[100,2,"modern.php.html#24","AenderungsService","2"],[100,4,"modern.php.html#71","AenderungsController","4"]]</script>
+  <script type="application/json" id="complexity_method">[[0,3,"casting.php.html#25","MiniOrm::rolle","12"],[0,1,"casting.php.html#34","MiniOrm::save","2"],[0,10,"casting.php.html#78","BesetzungController::wechselAction","110"],[0,1,"modern.php.html#7","RaumplanService::__construct","2"],[0,1,"modern.php.html#12","RaumplanService::belegungAm","2"],[0,1,"modern.php.html#45","RaumplanController::__construct","2"],[0,3,"modern.php.html#50","RaumplanController::__invoke","12"],[0,1,"mvc.php.html#7","DispositionController::__construct","2"],[0,4,"mvc.php.html#12","DispositionController::listeAction","20"],[0,33,"mvc.php.html#33","DispositionController::terminAction","1122"],[0,3,"mvc.php.html#108","DispositionController::wahl","12"],[0,26,"mvc.php.html#116","DispositionController::aufrufAction","702"],[0,1,"mvc.php.html#167","DispositionController::gefroren","2"],[0,5,"mvc.php.html#172","DispositionController::festschreiben","30"],[0,18,"mvc.php.html#183","DispositionController::tagAction","342"],[100,1,"casting.php.html#20","MiniOrm::__construct","1"],[100,1,"casting.php.html#46","BesetzungController::__construct","1"],[100,2,"casting.php.html#53","BesetzungController::indexAction","2"],[100,3,"casting.php.html#64","BesetzungController::einzelabdeckungAction","3"],[100,1,"einzelabdeckung-legacy.php.html#14","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::__construct","1"],[100,1,"einzelabdeckung-legacy.php.html#19","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::inTransaktion","1"],[100,2,"einzelabdeckung-legacy.php.html#24","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::produktionDerRolle","2"],[100,2,"einzelabdeckung-legacy.php.html#30","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::ladeProbe","2"],[100,1,"einzelabdeckung-legacy.php.html#44","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::istRolleBestellt","1"],[100,1,"einzelabdeckung-legacy.php.html#49","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::hatSprachfreigabe","1"],[100,1,"einzelabdeckung-legacy.php.html#58","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::speichereAbdeckung","1"],[100,1,"einzelabdeckung-legacy.php.html#68","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::entferneAbdeckung","1"],[100,2,"einzelabdeckung-legacy.php.html#73","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::pruefeDisposition","2"],[100,1,"einzelabdeckung-legacy.php.html#82","Theater\\Besetzung\\LegacyEinzelabdeckungSpeicher::protokolliereAenderung","1"],[100,1,"einzelabdeckung.php.html#15","Theater\\Besetzung\\EinzelabdeckungFestlegen::__construct","1"],[100,1,"einzelabdeckung.php.html#22","Theater\\Besetzung\\EinzelabdeckungFestlegen::probeId","1"],[100,1,"einzelabdeckung.php.html#27","Theater\\Besetzung\\EinzelabdeckungFestlegen::rolleId","1"],[100,1,"einzelabdeckung.php.html#32","Theater\\Besetzung\\EinzelabdeckungFestlegen::personId","1"],[100,1,"einzelabdeckung.php.html#44","Theater\\Besetzung\\ProbeZurEinzelabdeckung::__construct","1"],[100,1,"einzelabdeckung.php.html#51","Theater\\Besetzung\\ProbeZurEinzelabdeckung::gehoertZurProduktion","1"],[100,1,"einzelabdeckung.php.html#56","Theater\\Besetzung\\ProbeZurEinzelabdeckung::sprache","1"],[100,1,"einzelabdeckung.php.html#61","Theater\\Besetzung\\ProbeZurEinzelabdeckung::erfordertDispositionspruefung","1"],[100,1,"einzelabdeckung.php.html#98","Theater\\Besetzung\\EinzelabdeckungHandler::__construct","1"],[100,1,"einzelabdeckung.php.html#103","Theater\\Besetzung\\EinzelabdeckungHandler::festlegen","1"],[100,1,"einzelabdeckung.php.html#108","Theater\\Besetzung\\EinzelabdeckungHandler::entfernen","1"],[100,3,"einzelabdeckung.php.html#113","Theater\\Besetzung\\EinzelabdeckungHandler::aendereAbdeckung","3"],[100,5,"einzelabdeckung.php.html#131","Theater\\Besetzung\\EinzelabdeckungHandler::pruefeRollenbestellung","5"],[100,2,"einzelabdeckung.php.html#150","Theater\\Besetzung\\EinzelabdeckungHandler::speichereMitSprachfreigabe","2"],[100,2,"http.php.html#10","Request::__construct","2"],[100,1,"http.php.html#18","Request::path","1"],[100,1,"http.php.html#19","Request::method","1"],[100,1,"http.php.html#20","Request::query","1"],[100,1,"http.php.html#21","Request::form","1"],[100,1,"http.php.html#30","Response::__construct","1"],[100,1,"http.php.html#37","Response::redirect","1"],[100,2,"http.php.html#42","Response::send","2"],[100,1,"modern.php.html#28","AenderungsService::__construct","1"],[100,1,"modern.php.html#33","AenderungsService::letzteAenderungen","1"],[100,1,"modern.php.html#75","AenderungsController::__construct","1"],[100,3,"modern.php.html#80","AenderungsController::__invoke","3"]]</script>
+  <script type="text/javascript" defer>
+  const barLabels = [
+    '0%',
+    '0-10%',
+    '10-20%',
+    '20-30%',
+    '30-40%',
+    '40-50%',
+    '50-60%',
+    '60-70%',
+    '70-80%',
+    '80-90%',
+    '90-100%',
+    '100%'
+  ];
+  const barConfig = (name, fullName, values) => ({
+    axis: {
+      x: {
+        type: "category",
+        categories: barLabels,
+      },
+      y: {
+        label: {
+          text: `#${name}`,
+          position: 'outer-top',
+        },
+      },
+    },
+    bindto: `#${name}CoverageDistribution`,
+    data: {
+      columns: [
+        [fullName].concat(values),
+      ],
+      colors: {
+        [fullName]: "rgba(69, 114, 167, 0.75)",
+      },
+      type: "bar",
+    },
+    bar: {
+      width: {
+        ratio: 0.9,
+      },
+    },
+    grid: {
+      focus: {
+        show: false,
+      },
+      x: {
+        show: true,
+      },
+      y: {
+        show: true,
+      },
+    },
+    legend: {
+      show: false,
+    },
+    tooltip: {
+      contents: function (data) {
+        return `<table class="bb-tooltip"><tbody>
+            <tr><th colspan="2">Coverage ${barLabels[data[0].x]}</th></tr>
+            <tr><td class="value">${data[0].value} ${name}</td></tr>
+          </tbody></table>`;
+      },
+      grouped: false,
+    },
+  });
+  bb.generate(
+    barConfig('classes', "Class Coverage", [3,0,1,0,1,0,0,0,0,0,0,11])
+  );
+  bb.generate(
+    barConfig('methods', "Method Coverage", [15,0,0,0,0,0,0,0,0,0,0,40])
+  );
+
+  const scatterConfig = (name, complexityData) => ({
+    axis: {
+      x: {
+        label: {
+          text: 'Code Coverage (in percent)',
+          position: 'outer-right',
+        },
+        tick: {
+          values: [0, 20, 40, 60, 80, 100],
+        },
+      },
+      y: {
+        label: {
+          text: 'Cyclomatic Complexity',
+          position: 'outer-top',
+        },
+        min: 0,
+        padding: {
+          bottom: 0,
+          top: 5,
+        },
+      },
+    },
+    bindto: `#${name}Complexity`,
+    data: {
+      columns: [
+        ["complexity_x"].concat(complexityData.map(d => d[0])),
+        ["complexity"].concat(complexityData.map(d => d[1])),
+      ],
+      onclick: function(data, element) {
+        window.location = complexityData[data.index][2];
+      },
+      type: "scatter",
+      xs: {
+        "complexity": "complexity_x",
+      },
+    },
+    grid: {
+      focus: {
+        show: true,
+        y: true,
+      },
+      x: {
+        show: true,
+      },
+      y: {
+        show: true,
+      },
+    },
+    legend: {
+      show: false,
+    },
+    tooltip: {
+      contents: function (data) {
+        const coverage = Math.round(data[0].x);
+        const complexity = data[0].value;
+        const targetName = complexityData[data[0].index][3];
+        const crap = complexityData[data[0].index][4];
+        return `<table class="bb-tooltip"><tbody>
+            <tr><th colspan="2">${targetName}</th></tr>
+            <tr class="bb-tooltip-name-complexity"><td>Coverage</td><td class="name">${coverage}%</td></tr>
+            <tr class="bb-tooltip-name-complexity"><td>Complexity</td><td class="value">${complexity}</td></tr>
+            <tr class="bb-tooltip-name-complexity"><td>Crap</td><td class="value">${crap}</td></tr>
+          </tbody></table>`;
+      },
+      grouped: false,
+    },
+  });
+  const classComplexityData = JSON.parse(document.getElementById('complexity_class').textContent);
+  bb.generate(
+    scatterConfig("class", classComplexityData)
+  );
+  const methodComplexityData = JSON.parse(document.getElementById('complexity_method').textContent);
+  bb.generate(
+    scatterConfig("method", methodComplexityData),
+  );
+  </script>
+ </body>
+</html>

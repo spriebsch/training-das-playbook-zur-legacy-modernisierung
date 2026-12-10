@@ -7,14 +7,16 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/db.php';
 
-if (PHP_VERSION_ID < 70400 || !extension_loaded('pdo_sqlite') || !extension_loaded('sqlite3')) {
+/** @var int $phpVersion */
+$phpVersion = PHP_VERSION_ID;
+if ($phpVersion < 70400 || !extension_loaded('pdo_sqlite') || !extension_loaded('sqlite3')) {
     fwrite(STDERR, "PHP ab 7.4 mit sqlite3 und pdo_sqlite wird benötigt.\n");
     exit(1);
 }
 
 $reset = false;
 $wochen = 16;
-foreach (array_slice($argv,1) as $arg) {
+foreach (array_slice($argv ?? [],1) as $arg) {
     if ($arg === '--reset') {
         $reset = true;
     } elseif (preg_match('/^--wochen=([0-9]{1,3})$/D',$arg,$match) && (int) $match[1] >= 1 && (int) $match[1] <= 104) {
@@ -25,13 +27,18 @@ foreach (array_slice($argv,1) as $arg) {
     }
 }
 
-function fixtureInsert($db, $table, $values)
+/** @param list<int|string|null> $values */
+function fixtureInsert(PDO $db, string $table, array $values): void
 {
     $params = implode(',', array_fill(0, count($values), '?'));
     q($db, "INSERT INTO $table VALUES ($params)", $values);
 }
 
-function fixtureRehearsal($db, $values, $options = array())
+/**
+ * @param array{int, string, int, string, string, string, int, string, string} $values
+ * @param array<string, int|string|null> $options
+ */
+function fixtureRehearsal(PDO $db, array $values, array $options = []): void
 {
     $row = array_combine(array('id','title','production','day','start','end','room','status','kind'), $values);
     $row = array_merge($row, $options);
@@ -39,7 +46,7 @@ function fixtureRehearsal($db, $values, $options = array())
     q($db, 'INSERT INTO rehearsal (' . implode(',', array_keys($row)) . ") VALUES ($params)", array_values($row));
 }
 
-function spielwoche($db)
+function spielwoche(PDO $db): void
 {
     foreach (array(
         array(1, 'Hauptbühne', 1, 1, 1, 0), array(2, 'Probebühne', 1, 1, 0, 0),
@@ -145,7 +152,7 @@ function spielwoche($db)
     $db->exec("INSERT INTO published SELECT day,id,start,end,room,status FROM rehearsal WHERE day='2026-11-16' AND status='B'");
 }
 
-function spielbetrieb($db, $wochen)
+function spielbetrieb(PDO $db, int $wochen): void
 {
     $betiteln = array('Besuch','Geheimdienst','Hotel','Zimmer','Vermessung','Vorstellung');
     $nummern = array('Erster Durchlauf','Szenische Arbeit','Zweite Lesung','Anschlussprobe','Wiederholung','Textarbeit');
@@ -179,10 +186,10 @@ try {
     }
     $db = theaterDb();
     $angelegt = schreibe($db, function () use ($db, $reset, $wochen) {
-        $version = (int) $db->query('PRAGMA user_version')->fetchColumn();
+        $version = (int) (one($db, 'PRAGMA user_version')['user_version'] ?? 0);
         if ($version === 1 && !$reset) return false;
         if ($version !== 0 && $version !== 1) throw new RuntimeException('Unbekannter Datenbankstand.');
-        if ($version === 0 && $db->query("SELECT count(*) FROM sqlite_master WHERE type='table'")->fetchColumn()) {
+        if ($version === 0 && (one($db, "SELECT count(*) AS anzahl FROM sqlite_master WHERE type='table'")['anzahl'] ?? 0)) {
             throw new RuntimeException('Die Datenbankdatei gehört zu einer anderen Anwendung.');
         }
         if ($version === 1) {
@@ -190,13 +197,17 @@ try {
                 $db->exec("DROP TABLE $table");
             }
         }
-        $db->exec(file_get_contents(__DIR__ . '/schema.sql'));
+        $schema = file_get_contents(__DIR__ . '/schema.sql');
+        if ($schema === false) {
+            throw new RuntimeException('Das Datenbankschema konnte nicht gelesen werden.');
+        }
+        $db->exec($schema);
         spielwoche($db);
         spielbetrieb($db,$wochen);
         $db->exec('PRAGMA user_version=1');
         return true;
     });
-    $anzahl = $db->query('SELECT count(*) FROM rehearsal')->fetchColumn();
+    $anzahl = one($db, 'SELECT count(*) AS anzahl FROM rehearsal')['anzahl'] ?? 0;
     printf("%s (%d Proben).\n", $angelegt ? 'Spieldaten erzeugt' : 'Vorhandene Spieldaten geladen', $anzahl);
 } catch (Throwable $e) {
     fwrite(STDERR, $e->getMessage() . PHP_EOL);

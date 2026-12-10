@@ -1,14 +1,20 @@
 <?php
 
+use Theater\Besetzung\EinzelabdeckungAbgelehnt;
+use Theater\Besetzung\EinzelabdeckungHandler;
+use Theater\Besetzung\LegacyEinzelabdeckungSpeicher;
+
 require __DIR__ . '/http.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/view.php';
 require __DIR__ . '/dispo.php';
 require __DIR__ . '/mvc.php';
+require __DIR__ . '/einzelabdeckung.php';
+require __DIR__ . '/einzelabdeckung-legacy.php';
 require __DIR__ . '/casting.php';
 require __DIR__ . '/modern.php';
 
-function dispatch(Request $request)
+function dispatch(Request $request): Response
 {
     $path = $request->path();
     $method = $request->method();
@@ -42,35 +48,60 @@ function dispatch(Request $request)
     }
     session_save_path($sessions);
     session_start(array('use_strict_mode'=>1,'use_only_cookies'=>1,'cookie_httponly'=>1,'cookie_samesite'=>'Strict'));
-    if (!isset($_SESSION['token'])) $_SESSION['token'] = bin2hex(random_bytes(24));
+    $token = val($_SESSION, 'token');
+    if ($token === '') {
+        $token = bin2hex(random_bytes(24));
+        $_SESSION['token'] = $token;
+    }
 
-    $controller = $path == '/disposition' ? new DispositionController($d) : new BesetzungController($d);
+    $controller = $path == '/disposition'
+        ? new DispositionController($d)
+        : new BesetzungController($d, new EinzelabdeckungHandler(new LegacyEinzelabdeckungSpeicher($d)));
     $show = $path == '/disposition' ? 'listeAction' : 'indexAction';
     if ($method == 'GET') return new Response($controller->$show($day,$id));
 
     $form = $request->form();
-    if (!hash_equals($_SESSION['token'],val($form,'token'))) return new Response('Formular erneut öffnen und absenden.',403);
+    if (!hash_equals($token,val($form,'token'))) return new Response('Formular erneut öffnen und absenden.',403);
     $op = val($form,'op');
-    $actions = $path == '/disposition' ? array(
-        'buchen'=>'terminAction','speichern'=>'terminAction','absagen'=>'terminAction','wieder'=>'terminAction',
-        'einsatz'=>'aufrufAction','aufnahme'=>'aufrufAction','nachbestellen'=>'aufrufAction','gruppen_ausnahme'=>'aufrufAction',
-        'aushang'=>'tagAction','zusatz'=>'tagAction','gast'=>'tagAction','mitglied'=>'tagAction',
-    ) : array('abdeckung'=>'wechselAction','uebernehmen'=>'wechselAction','aufheben'=>'wechselAction');
-    if (!isset($actions[$op])) return new Response('Unbekannter Vorgang.',400);
-    $action = $actions[$op];
+    $istEinzelabdeckung = $controller instanceof BesetzungController && $op === 'abdeckung';
+    if ($controller instanceof DispositionController) {
+        $actions = [
+            'buchen' => [$controller, 'terminAction'],
+            'speichern' => [$controller, 'terminAction'],
+            'absagen' => [$controller, 'terminAction'],
+            'wieder' => [$controller, 'terminAction'],
+            'einsatz' => [$controller, 'aufrufAction'],
+            'aufnahme' => [$controller, 'aufrufAction'],
+            'nachbestellen' => [$controller, 'aufrufAction'],
+            'gruppen_ausnahme' => [$controller, 'aufrufAction'],
+            'aushang' => [$controller, 'tagAction'],
+            'zusatz' => [$controller, 'tagAction'],
+            'gast' => [$controller, 'tagAction'],
+            'mitglied' => [$controller, 'tagAction'],
+        ];
+    } else {
+        $actions = ['uebernehmen' => [$controller, 'wechselAction'], 'aufheben' => [$controller, 'wechselAction']];
+    }
+    $aktion = $actions[$op] ?? null;
     $returnDay = kalender(val($form,'return_day'));
     try {
-        $id = schreibe($d, function () use ($controller,$action,$form) {
-            return $controller->$action($form);
-        });
-    } catch (DispoFehler $e) {
+        if ($istEinzelabdeckung) {
+            $id = $controller->einzelabdeckungAction($form);
+        } elseif ($aktion !== null) {
+            $id = schreibe($d, static function () use ($aktion, $form): int {
+                return $aktion($form);
+            });
+        } else {
+            return new Response('Unbekannter Vorgang.',400);
+        }
+    } catch (DispoFehler | EinzelabdeckungAbgelehnt $e) {
         return new Response($controller->$show($returnDay,(int) val($form,'id'),$e->getMessage()),422);
     }
     if ($path == '/disposition' && $id) $returnDay = termin($d,$id)['day'];
     return Response::redirect(linkTo($path,$returnDay,$id));
 }
 
-$request = new Request($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET', $_GET, $_POST);
+$request = new Request(val($_SERVER, 'REQUEST_URI', '/'), val($_SERVER, 'REQUEST_METHOD', 'GET'), $_GET, $_POST);
 $buffer = ob_get_level();
 try {
     dispatch($request)->send();

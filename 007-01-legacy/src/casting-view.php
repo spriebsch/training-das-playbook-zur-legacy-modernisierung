@@ -1,12 +1,23 @@
-<?php dayPicker('/besetzung',$day); ?>
+<?php
+/**
+ * @var PDO $d
+ * @var string $day
+ * @var string $meldung
+ * @var Termin|null $probe
+ * @var list<array{id: int, prod: string, name: string, erst: string|null, zweit: string|null, active: int|null, alternate: int|null}> $roles
+ */
+ dayPicker('/besetzung',$day); ?>
 <?php if ($meldung): ?><p class="notice" role="alert"><?= h($meldung) ?></p><?php endif; ?>
 <?php if ($probe): ?>
 <section>
 <h2><?= h($probe['title']) ?></h2>
 <p><?= h($probe['day'] . ' · ' . $probe['start'] . ' · ' . sprache($d,$probe)) ?></p>
-<?php foreach (q($d,'SELECT DISTINCT r.id,r.name FROM slot s JOIN role r ON r.id=s.role WHERE s.rehearsal=? ORDER BY r.name',array($probe['id'])) as $x): ?>
 <?php
-$cs = q($d,'SELECT DISTINCT p.id,p.name FROM qual q JOIN person p ON p.id=q.person WHERE q.role=? ORDER BY p.name',array($x['id']))->fetchAll();
+$bestellteRollen = zeilen(q($d,'SELECT DISTINCT r.id,r.name FROM slot s JOIN role r ON r.id=s.role WHERE s.rehearsal=? ORDER BY r.name',array($probe['id'])));
+foreach ($bestellteRollen as $x):
+?>
+<?php
+$cs = zeilen(q($d,'SELECT DISTINCT p.id,p.name FROM qual q JOIN person p ON p.id=q.person WHERE q.role=? ORDER BY p.name',array($x['id'])));
 $cov = one($d,'SELECT person FROM cover WHERE rehearsal=? AND role=?',array($probe['id'],$x['id']));
 postTo('/besetzung',$day,$probe['id']);
 ?>
@@ -36,8 +47,11 @@ postTo('/besetzung',$day,$probe['id']);
 <section>
 <h2>Proben mit Rollenbestellung am <?= h($day) ?></h2>
 <ul>
-<?php foreach (q($d,'SELECT DISTINCT r.id,r.title,r.start FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
-    WHERE r.day=? AND s.role IS NOT NULL ORDER BY r.start',array($day)) as $p): ?>
+<?php
+$proben = zeilen(q($d,'SELECT DISTINCT r.id,r.title,r.start FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
+    WHERE r.day=? AND s.role IS NOT NULL ORDER BY r.start',array($day)));
+foreach ($proben as $p):
+?>
 <li><?= h($p['start']) ?> <a href="<?= h(linkTo('/besetzung',$day,$p['id'])) ?>"><?= h($p['title']) ?></a></li>
 <?php endforeach; ?>
 </ul>
