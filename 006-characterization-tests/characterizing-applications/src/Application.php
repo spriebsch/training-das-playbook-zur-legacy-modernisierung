@@ -10,9 +10,10 @@ final readonly class Application
 
     public function __construct(string $dsn)
     {
-        $this->pdo = new PDO($dsn);
-        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $this->pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        $this->pdo = new PDO($dsn, options: [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
     }
 
     public function run(): string
@@ -23,22 +24,22 @@ final readonly class Application
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<array<string, mixed>>
      */
     public function query(string $sql): array
     {
-        $stmt = $this->pdo->query($sql);
+        $statement = $this->pdo->query($sql);
 
-        if ($stmt === false) {
+        if ($statement === false) {
             // @codeCoverageIgnoreStart
             return [];
             // @codeCoverageIgnoreEnd
         }
 
-        /** @var array<int, array<string, mixed>> $result */
-        $result = $stmt->fetchAll();
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $statement->fetchAll();
 
-        return $result;
+        return $rows;
     }
 
     public function execute(string $sql): void
@@ -47,7 +48,7 @@ final readonly class Application
     }
 
     /**
-     * @param array<int, array<string, mixed>> $users
+     * @param list<array<string, mixed>> $users
      */
     private function render(array $users): string
     {
@@ -56,15 +57,11 @@ final readonly class Application
 
         foreach ($users as $user) {
             /** @var array{id?: int, name?: string, email?: string} $user */
-            $id = $user['id'] ?? 0;
-            $name = $user['name'] ?? '';
-            $email = $user['email'] ?? '';
-
             $html .= sprintf(
                 "<tr><td>%d</td><td>%s</td><td>%s</td></tr>",
-                (int) $id,
-                htmlspecialchars((string) $name),
-                htmlspecialchars((string) $email)
+                (int) ($user['id'] ?? 0),
+                htmlspecialchars((string) ($user['name'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars((string) ($user['email'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             );
         }
 
