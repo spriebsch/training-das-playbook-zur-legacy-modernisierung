@@ -7,6 +7,36 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Application::class)]
 final class ApplicationTest extends TestCase
 {
+    public function testRunRendersOnlyTableHeadersWhenThereAreNoUsers(): void
+    {
+        $application = new Application('sqlite::memory:');
+        $application->execute('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT)');
+
+        self::assertSame(
+            '<html><body><h1>User List</h1><table>'
+            . '<tr><th>ID</th><th>Name</th><th>Email</th></tr>'
+            . '</table></body></html>',
+            $application->run(),
+        );
+    }
+
+    public function testRunRendersMultipleUsersWithDefaultsForNullValues(): void
+    {
+        $application = new Application('sqlite::memory:');
+        $application->execute('CREATE TABLE users (id INTEGER, name TEXT, email TEXT)');
+        $application->execute(<<<'SQL'
+            INSERT INTO users (id, name, email) VALUES
+                (NULL, 'Ada', NULL),
+                (2, NULL, 'ada@example.com')
+            SQL);
+
+        $html = $application->run();
+
+        self::assertSame(3, substr_count($html, '<tr>'));
+        self::assertStringContainsString('<tr><td>0</td><td>Ada</td><td></td></tr>', $html);
+        self::assertStringContainsString('<tr><td>2</td><td></td><td>ada@example.com</td></tr>', $html);
+    }
+
     public function testRunRendersStoredUserDataAsHtmlText(): void
     {
         $application = new Application('sqlite::memory:');
