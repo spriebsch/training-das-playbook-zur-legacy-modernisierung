@@ -1,0 +1,39 @@
+{
+    "name": "spriebsch/film-archive-acl",
+    "description": "An anticorruption layer for a film archive.",
+    "type": "project",
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {},
+    "autoload": {
+        "classmap": [
+            "src"
+        ]
+    },
+    "autoload-dev": {
+        "classmap": [
+            "tests"
+        ]
+    },
+    "scripts": {
+        "clean": "rm -rf build",
+        "fix-phpstorm": [
+            "if [ ! -f \"phpunit.phar\" ]; then cp /usr/local/bin/phpunit phpunit.phar; fi"
+        ],
+        "code-coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "phpunit --coverage-html build/code-coverage"
+        ],
+        "path-coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "phpunit --coverage-html build/code-coverage --path-coverage"
+        ],
+        "pre-install-cmd": [
+            "@php bin/guard-training-dependencies.php"
+        ],
+        "pre-update-cmd": [
+            "@php bin/guard-training-dependencies.php"
+        ]
+    }
+}
