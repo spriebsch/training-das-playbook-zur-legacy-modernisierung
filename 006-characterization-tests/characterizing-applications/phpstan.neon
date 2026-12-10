@@ -1,0 +1,7 @@
+parameters:
+  level: 10
+  paths:
+    - src
+    - tests
+  bootstrapFiles:
+    - /opt/php-devbox/tools/phpunit/vendor/autoload.php
