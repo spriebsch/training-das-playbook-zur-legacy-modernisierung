@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if ! command -v php >/dev/null 2>&1; then
+    echo 'PHP ab 7.4 wird benötigt.' >&2
+    exit 1
+fi
+exec php "$project_dir/src/seed.php" "$@"
