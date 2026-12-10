@@ -9,6 +9,8 @@ final class MyController extends VeryOldFrameworkController
 {
     public function indexAction(): void
     {
+        // ...
+        
         View::getInstance()->setData(['message' => 'Hello World!']);
     }
 }

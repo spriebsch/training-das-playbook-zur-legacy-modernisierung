@@ -43,4 +43,19 @@ final class ShinyNewStuffBridgeTest extends TestCase
             'result' => 10,
         ], $result);
     }
+
+    public function test_performCalculation_works_with_42(): void
+    {
+        $someService = new SomeService();
+        $calculation = new ShinyNewCalculation($someService);
+
+        ShinyNewStuffBridge::configureWith($calculation);
+
+        $result = ShinyNewStuffBridge::performCalculation(23);
+
+        $this->assertSame([
+                              'input' => 23,
+                              'result' => 42,
+                          ], $result);
+    }
 }
